@@ -32,6 +32,7 @@ export interface OffscreenRenderTrackContext {
    * Max value of the series data
    */
   max: number;
+  quantiles?: [number, number];
 }
 
 export interface OffscreenRenderContext {

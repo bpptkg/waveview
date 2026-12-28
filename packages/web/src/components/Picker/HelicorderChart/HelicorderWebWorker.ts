@@ -24,6 +24,13 @@ export interface RefreshOptions {
    * debounced for 300ms.
    */
   debounce?: boolean;
+  bypassCache?: boolean;
+}
+
+const PROGRESSIVE_RENDER_INTERVAL = 100;
+
+function getCacheKey(channelId: string, segment: Segment, filter?: FilterOperationOptions): string {
+  return JSON.stringify([channelId, segment, filter]);
 }
 
 export interface HelicorderWebWorkerOptions {
@@ -42,6 +49,11 @@ export interface HelicorderWebWorkerOptions {
    */
   sampleRate: number;
   /**
+   * The maximum number of points per track. It doesn't follow the chart width, so
+   * that all clients share the tracks cached on the server.
+   */
+  maxPoints: number;
+  /**
    * Applied filter options. If null, the worker will fetch the raw data. If not
    * null, the worker will fetch the filtered data.
    */
@@ -52,8 +64,10 @@ export class HelicorderWebWorker {
   private worker: Worker;
   private chart: Helicorder;
   private options: HelicorderWebWorkerOptions;
-  private signalRequests: Map<string, number> = new Map();
-  private filterRequests: Map<string, number> = new Map();
+  // Request IDs mapped to the cache keys of their responses.
+  private signalRequests: Map<string, string> = new Map();
+  private filterRequests: Map<string, string> = new Map();
+  private renderTimeout: ReturnType<typeof setTimeout> | null = null;
 
   fetchAllTracksDataDebounced: (options?: RefreshOptions) => void;
   fetchAllFiltersDataDebounced: (options?: RefreshOptions) => void;
@@ -62,6 +76,7 @@ export class HelicorderWebWorker {
     forceCenter: true,
     resample: true,
     sampleRate: 50,
+    maxPoints: 4000,
     appliedFilter: null,
   };
 
@@ -85,6 +100,10 @@ export class HelicorderWebWorker {
 
   hasFilterRequests(): boolean {
     return this.filterRequests.size > 0;
+  }
+
+  isFetching(): boolean {
+    return this.hasSignalRequests() || this.hasFilterRequests();
   }
 
   hasFilter(): boolean {
@@ -112,10 +131,11 @@ export class HelicorderWebWorker {
   }
 
   fetchAllTracksData(options?: RefreshOptions): void {
-    const { mode = 'cache' } = options || {};
+    this.filterRequests.clear();
+    const { mode = 'cache', bypassCache } = options || {};
     switch (mode) {
       case 'force':
-        this.fetchAllTracksDataForce();
+        this.fetchAllTracksDataForce(bypassCache);
         break;
       case 'cache':
         this.fetchAllTracksDataCache();
@@ -128,20 +148,22 @@ export class HelicorderWebWorker {
     }
   }
 
-  private fetchAllTracksDataForce(): void {
-    const trackManager = this.chart.getTrackManager();
-    for (const segment of trackManager.segments()) {
-      this.fetchTrackData(segment);
+  private segmentsNewestFirst(): Segment[] {
+    return [...this.chart.getTrackManager().segments()].sort((a, b) => b[0] - a[0]);
+  }
+
+  private fetchAllTracksDataForce(bypassCache?: boolean): void {
+    this.signalRequests.clear();
+    for (const segment of this.segmentsNewestFirst()) {
+      this.fetchTrackData(segment, bypassCache);
     }
   }
 
   private fetchAllTracksDataCache(): void {
     const channelId = this.chart.getChannel().id;
-    const trackManager = this.chart.getTrackManager();
     const now = Date.now();
-    for (const segment of trackManager.segments()) {
-      const key = JSON.stringify([channelId, ...segment]);
-      const seriesData = signalCache.get(key);
+    for (const segment of this.segmentsNewestFirst()) {
+      const seriesData = signalCache.get(getCacheKey(channelId, segment));
       if (seriesData) {
         const [, end] = segment;
         if (end + ONE_MINUTE >= now) {
@@ -160,11 +182,9 @@ export class HelicorderWebWorker {
 
   private fetchAllTracksDataRefresh(): void {
     const channelId = this.chart.getChannel().id;
-    const trackManager = this.chart.getTrackManager();
     const now = Date.now();
-    for (const segment of trackManager.segments()) {
-      const key = JSON.stringify([channelId, ...segment]);
-      const seriesData = signalCache.get(key);
+    for (const segment of this.segmentsNewestFirst()) {
+      const seriesData = signalCache.get(getCacheKey(channelId, segment));
       if (seriesData) {
         const [, end] = segment;
         if (end + ONE_MINUTE > now) {
@@ -183,11 +203,11 @@ export class HelicorderWebWorker {
     }
   }
 
-  private fetchTrackData(extent: [number, number]): void {
+  private fetchTrackData(extent: [number, number], bypassCache?: boolean): void {
     const requestId = uuid4();
     const [start, end] = extent;
     const channel = this.chart.getChannel();
-    const { forceCenter, resample, sampleRate } = this.options;
+    const { forceCenter, resample, sampleRate, maxPoints } = this.options;
     const msg: WorkerRequestData<StreamRequestData> = {
       type: 'stream.fetch',
       payload: {
@@ -198,11 +218,13 @@ export class HelicorderWebWorker {
         forceCenter,
         resample,
         sampleRate,
+        maxPoints,
+        bypassCache,
       },
     };
 
     this.worker.postMessage(msg);
-    this.signalRequests.set(requestId, Date.now());
+    this.signalRequests.set(requestId, getCacheKey(channel.id, extent));
   }
 
   fetchAllFiltersData(options?: RefreshOptions): void {
@@ -210,10 +232,11 @@ export class HelicorderWebWorker {
     if (!appliedFilter) {
       return;
     }
-    const { mode = 'cache' } = options || {};
+    this.signalRequests.clear();
+    const { mode = 'cache', bypassCache } = options || {};
     switch (mode) {
       case 'force':
-        this.fetchAllFiltersDataForce(appliedFilter);
+        this.fetchAllFiltersDataForce(appliedFilter, bypassCache);
         break;
       case 'cache':
         this.fetchAllFiltersDataCache(appliedFilter);
@@ -226,20 +249,18 @@ export class HelicorderWebWorker {
     }
   }
 
-  private fetchAllFiltersDataForce(options: FilterOperationOptions): void {
-    const trackManager = this.chart.getTrackManager();
-    for (const segment of trackManager.segments()) {
-      this.fetchFilterData(segment, options);
+  private fetchAllFiltersDataForce(options: FilterOperationOptions, bypassCache?: boolean): void {
+    this.filterRequests.clear();
+    for (const segment of this.segmentsNewestFirst()) {
+      this.fetchFilterData(segment, options, bypassCache);
     }
   }
 
   private fetchAllFiltersDataCache(options: FilterOperationOptions): void {
     const channelId = this.chart.getChannel().id;
-    const trackManager = this.chart.getTrackManager();
     const now = Date.now();
-    for (const segment of trackManager.segments()) {
-      const key = JSON.stringify([channelId, ...segment]);
-      const seriesData = filterCache.get(key);
+    for (const segment of this.segmentsNewestFirst()) {
+      const seriesData = filterCache.get(getCacheKey(channelId, segment, options));
       if (seriesData) {
         const [, end] = segment;
         if (end + ONE_MINUTE > now) {
@@ -258,11 +279,9 @@ export class HelicorderWebWorker {
 
   private fetchAllFiltersDataRefresh(options: FilterOperationOptions): void {
     const channelId = this.chart.getChannel().id;
-    const trackManager = this.chart.getTrackManager();
     const now = Date.now();
-    for (const segment of trackManager.segments()) {
-      const key = JSON.stringify([channelId, ...segment]);
-      const seriesData = filterCache.get(key);
+    for (const segment of this.segmentsNewestFirst()) {
+      const seriesData = filterCache.get(getCacheKey(channelId, segment, options));
       if (seriesData) {
         const [, end] = segment;
         if (end + ONE_MINUTE > now) {
@@ -281,7 +300,7 @@ export class HelicorderWebWorker {
     }
   }
 
-  private fetchFilterData(segment: Segment, options: FilterOperationOptions): void {
+  private fetchFilterData(segment: Segment, options: FilterOperationOptions, bypassCache?: boolean): void {
     const { filterType, filterOptions, taperType, taperWidth } = options;
     if (filterType === 'none') {
       return;
@@ -290,7 +309,7 @@ export class HelicorderWebWorker {
     const [start, end] = segment;
     const channel = this.chart.getChannel();
     const channelId = channel.id;
-    const { resample, sampleRate } = this.options;
+    const { resample, sampleRate, maxPoints } = this.options;
     const msg: WorkerRequestData<FilterRequestData> = {
       type: 'stream.filter',
       payload: {
@@ -304,13 +323,16 @@ export class HelicorderWebWorker {
         taperWidth,
         resample,
         sampleRate,
+        maxPoints,
+        bypassCache,
       },
     };
     this.worker.postMessage(msg);
-    this.filterRequests.set(requestId, Date.now());
+    this.filterRequests.set(requestId, getCacheKey(channelId, segment, options));
   }
 
   dispose(): void {
+    this.cancelRender();
     this.worker.removeEventListener('message', this.onMessage);
   }
 
@@ -344,44 +366,56 @@ export class HelicorderWebWorker {
   }
 
   private onStreamFetchMessage(payload: StreamResponseData): void {
-    this.busy();
-    const { requestId, data, index, start, end, channelId, min, max, count, mask } = payload;
-    const series = new Series(data, {
-      index: index,
-      name: channelId,
-      mask,
-    });
-    const seriesData: SeriesData = { series, min, max, count };
-    const segment: [number, number] = [start, end];
-    const key = JSON.stringify([channelId, ...segment]);
-    this.chart.setTrackData(segment, seriesData);
-    signalCache.set(key, seriesData);
-
-    this.signalRequests.delete(requestId);
-    if (this.signalRequests.size === 0) {
-      this.idle();
-      this.chart.render({ refreshSignal: true });
-    }
+    this.onTrackData(payload, signalCache, this.signalRequests);
   }
 
   private onStreamFilterMessage(payload: StreamResponseData): void {
-    this.busy();
-    const { requestId, data, index, start, end, channelId, min, max, count, mask } = payload;
+    this.onTrackData(payload, filterCache, this.filterRequests);
+  }
+
+  private onTrackData(payload: StreamResponseData, cache: Map<string, SeriesData>, requests: Map<string, string>): void {
+    const { requestId, data, index, start, end, channelId, min, max, count, mask, quantiles } = payload;
+    const key = requests.get(requestId);
+    const superseded = key === undefined;
+    if (superseded) {
+      return;
+    }
+    requests.delete(requestId);
+
     const series = new Series(data, {
       index: index,
       name: channelId,
       mask,
     });
-    const seriesData: SeriesData = { series, min, max, count };
+    const seriesData: SeriesData = { series, min, max, count, quantiles };
     const segment: [number, number] = [start, end];
-    const key = JSON.stringify([channelId, ...segment]);
+    cache.set(key, seriesData);
     this.chart.setTrackData(segment, seriesData);
-    filterCache.set(key, seriesData);
 
-    this.filterRequests.delete(requestId);
-    if (this.filterRequests.size === 0) {
+    if (requests.size === 0) {
+      this.cancelRender();
       this.idle();
       this.chart.render({ refreshSignal: true });
+    } else {
+      this.busy();
+      this.scheduleRender();
+    }
+  }
+
+  private scheduleRender(): void {
+    if (this.renderTimeout !== null) {
+      return;
+    }
+    this.renderTimeout = setTimeout(() => {
+      this.renderTimeout = null;
+      this.chart.render({ refreshSignal: true });
+    }, PROGRESSIVE_RENDER_INTERVAL);
+  }
+
+  private cancelRender(): void {
+    if (this.renderTimeout !== null) {
+      clearTimeout(this.renderTimeout);
+      this.renderTimeout = null;
     }
   }
 }

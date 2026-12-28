@@ -231,6 +231,11 @@ export interface SeriesData {
    * Count of the series.
    */
   count: number;
+  /**
+   * The 5th and 95th percentiles of the original samples. Set this if the series
+   * is reduced to min/max values, whose own percentiles are wider.
+   */
+  quantiles?: [number, number];
 }
 
 export interface SpectrogramData {

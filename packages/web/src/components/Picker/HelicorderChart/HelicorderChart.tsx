@@ -47,7 +47,7 @@ export const HelicorderChart: HelicorderChartType = React.forwardRef((props, ref
 
   const handleOnLoading = useCallback(
     (loading: boolean) => {
-      onLoading?.(loading);
+      onLoading?.(loading || (webWorkerRef.current?.isFetching() ?? false));
     },
     [onLoading]
   );

@@ -111,7 +111,7 @@ const render = debounce((event: MessageEvent) => {
       if (wasMasked) {
         // Start a new path when transitioning from masked to unmasked
         ctx.beginPath();
-        ctx.moveTo(lastCx ?? cx, lastCy ?? cy); // Connect to the last point if it exists
+        ctx.moveTo(cx, cy);
         first = false;
       }
 
