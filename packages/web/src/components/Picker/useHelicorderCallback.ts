@@ -281,7 +281,7 @@ export function useHelicorderCallback() {
   );
 
   const handleHelicorderRefreshData = useCallback(() => {
-    heliChartRef.current?.fetchAllData({ mode: 'force' });
+    heliChartRef.current?.fetchAllData({ mode: 'force', bypassCache: true });
     handleFetchEvents();
   }, [heliChartRef, handleFetchEvents]);
 

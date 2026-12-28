@@ -392,7 +392,8 @@ export class Helicorder extends ChartView<HelicorderOptions> {
     for (const item of trackManager.items()) {
       const [segment, track] = item;
       const signal = track.getSignal();
-      const { series, min, max } = trackManager.getTrackData(segment);
+      const { series, min, max, quantiles } =
+        trackManager.getTrackData(segment);
       const offscreenRendertrack: OffscreenRenderTrackContext = {
         trackRect: track.getRect(),
         xScaleOptions: signal.getXAxis().getModel().getScale().toJSON(),
@@ -401,6 +402,7 @@ export class Helicorder extends ChartView<HelicorderOptions> {
         segment,
         min,
         max,
+        quantiles,
       };
       trackRenderContexts.push(offscreenRendertrack);
     }

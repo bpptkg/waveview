@@ -22,6 +22,12 @@ export interface StreamRequestData {
   forceCenter: boolean;
   resample: boolean;
   sampleRate: number;
+  /**
+   * If set, the server returns the min and max of each time bucket, with at most
+   * this many points, instead of resampling to the sample rate.
+   */
+  maxPoints?: number;
+  bypassCache?: boolean;
 }
 
 export interface StreamResponseData {
@@ -69,6 +75,10 @@ export interface StreamResponseData {
    * The number of samples.
    */
   count: number;
+  /**
+   * The 5th and 95th percentiles of the full-rate samples.
+   */
+  quantiles?: [number, number];
 }
 
 export interface SpectrogramRequestData {
@@ -115,4 +125,6 @@ export interface FilterRequestData {
   taperWidth: number;
   resample: boolean;
   sampleRate: number;
+  maxPoints?: number;
+  bypassCache?: boolean;
 }

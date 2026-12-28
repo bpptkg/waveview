@@ -87,6 +87,11 @@ export async function readStream(blob: Blob): Promise<StreamResponseData> {
   const maskBytes = new Uint8Array(buffer, offset, nMaskBytes);
   offset += nMaskBytes;
 
+  let quantiles: [number, number] | undefined;
+  if (buffer.byteLength - offset >= 8) {
+    quantiles = [view.getFloat32(offset, true), view.getFloat32(offset + 4, true)];
+  }
+
   const mask: boolean[] = [];
   for (let i = 0; i < nSamples; i++) {
     const byte = maskBytes[Math.floor(i / 8)];
@@ -112,6 +117,7 @@ export async function readStream(blob: Blob): Promise<StreamResponseData> {
     min,
     max,
     count,
+    quantiles,
   };
 }
 

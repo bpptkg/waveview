@@ -5,7 +5,7 @@ import {
   OffscreenRenderResult,
 } from "../helicorder/offscreen";
 import { LinearScale } from "../scale/linear";
-import { debounce } from "../util/debounce";
+import { coalesce } from "../util/coalesce";
 import { getLocalNormFactor } from "../util/norm";
 
 /**
@@ -21,10 +21,14 @@ const timeToOffset = (
   return ((time - start) / (end - start)) * interval;
 };
 
+let renderId = 0;
+let postedId = 0;
+
 /**
  * Render the helicorder tracks to an offscreen canvas.
  */
-const render = debounce((event: MessageEvent) => {
+const render = coalesce((event: MessageEvent) => {
+  const id = ++renderId;
   const renderContext = event.data as OffscreenRenderContext;
   const {
     gridRect,
@@ -62,6 +66,7 @@ const render = debounce((event: MessageEvent) => {
       segment,
       min,
       max,
+      quantiles,
     } = track;
     const xScale = new LinearScale(xScaleOptions);
     const yScale = new LinearScale(yScaleOptions);
@@ -75,8 +80,7 @@ const render = debounce((event: MessageEvent) => {
       data.index.map((value: number) => timeToOffset(segment, interval, value))
     );
     const localNormFactor = getLocalNormFactor(min, max);
-    const pMin = data.percentile(5);
-    const pMax = data.percentile(95);
+    const [pMin, pMax] = quantiles ?? [data.percentile(5), data.percentile(95)];
 
     // Invert the x value to the canvas coordinate system.
     const invertX = (value: number): number => {
@@ -144,7 +148,7 @@ const render = debounce((event: MessageEvent) => {
       if (wasMasked) {
         // Start a new path when transitioning from masked to unmasked
         ctx.beginPath();
-        ctx.moveTo(lastCx ?? cx, lastCy ?? cy); // Connect to the last point if it exists
+        ctx.moveTo(cx, cy);
         first = false;
       }
 
@@ -170,6 +174,9 @@ const render = debounce((event: MessageEvent) => {
   canvas.convertToBlob().then((blob) => {
     const reader = new FileReader();
     reader.onloadend = () => {
+      // Encoding is asynchronous, so an older image can finish last.
+      if (id < postedId) return;
+      postedId = id;
       const result: OffscreenRenderResult = {
         image: reader.result as string,
         segmentStart: tracks.reduce(
@@ -191,7 +198,7 @@ const render = debounce((event: MessageEvent) => {
     };
     reader.readAsDataURL(blob);
   });
-}, 500);
+}, 50);
 
 self.addEventListener("message", (event: MessageEvent) => {
   render(event);
