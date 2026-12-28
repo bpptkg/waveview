@@ -315,55 +315,59 @@ const EventTable = () => {
           </div>
         </div>
 
-        <Table aria-label="Event Table" className={styles.table} sortable>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>Time</TableHeaderCell>
-              <TableHeaderCell>Duration</TableHeaderCell>
-              <TableHeaderCell>Type</TableHeaderCell>
-              <TableHeaderCell>Amplitude</TableHeaderCell>
-              <TableHeaderCell>Magnitude</TableHeaderCell>
-              <TableHeaderCell>Latitude</TableHeaderCell>
-              <TableHeaderCell>Longitude</TableHeaderCell>
-              <TableHeaderCell>Depth</TableHeaderCell>
-              <TableHeaderCell>Method</TableHeaderCell>
-              <TableHeaderCell>Mode</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell>Collaborators</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.length ? (
-              rows.map(({ item, onClick, onKeyDown, selected, appearance }) => (
-                <TableRow key={item.id} onClick={onClick} onKeyDown={onKeyDown} aria-selected={selected} appearance={appearance} className={styles.tableRow}>
-                  <TableCell>{formatTime(item.time, { useUTC })}</TableCell>
-                  <TableCell>{formatNumber(item.duration, { unit: ' sec', precision: 2 })}</TableCell>
-                  <TableCell>
-                    <EventTypeLabel eventType={item.type} />
-                  </TableCell>
-                  <TableCell>{formatNumber(item.preferred_amplitude?.amplitude, { unit: ` ${item.preferred_amplitude?.unit}`, precision: 2 })}</TableCell>
-                  <TableCell>{formatNumber(item.preferred_magnitude?.magnitude, { precision: 2 })}</TableCell>
-                  <TableCell>{formatNumber(item.preferred_origin?.latitude, { unit: '°', precision: 5 })}</TableCell>
-                  <TableCell>{formatNumber(item.preferred_origin?.longitude, { unit: '°', precision: 5 })}</TableCell>
-                  <TableCell>{formatNumber(item.preferred_origin?.depth, { unit: ' km', precision: 2 })}</TableCell>
-                  <TableCell>{item.method}</TableCell>
-                  <TableCell>{item.evaluation_mode}</TableCell>
-                  <TableCell>{item.evaluation_status}</TableCell>
-                  <TableCell>
-                    <TableCellLayout media={<Collaborators collaborators={item.collaborators} enableShowAll={false} avatarSize={24} maxShown={3} />} />
-                  </TableCell>
+        <div className="overflow-x-auto">
+          <div className="min-w-[1100px] lg:min-w-0 max-lg:whitespace-nowrap">
+            <Table aria-label="Event Table" className={styles.table} sortable>
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell>Time</TableHeaderCell>
+                  <TableHeaderCell>Duration</TableHeaderCell>
+                  <TableHeaderCell>Type</TableHeaderCell>
+                  <TableHeaderCell>Amplitude</TableHeaderCell>
+                  <TableHeaderCell>Magnitude</TableHeaderCell>
+                  <TableHeaderCell>Latitude</TableHeaderCell>
+                  <TableHeaderCell>Longitude</TableHeaderCell>
+                  <TableHeaderCell>Depth</TableHeaderCell>
+                  <TableHeaderCell>Method</TableHeaderCell>
+                  <TableHeaderCell>Mode</TableHeaderCell>
+                  <TableHeaderCell>Status</TableHeaderCell>
+                  <TableHeaderCell>Collaborators</TableHeaderCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableHeaderCell colSpan={12}>
-                  <span className="text-center w-full">No events found</span>
-                </TableHeaderCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        <div className="flex items-center justify-end gap-2 mt-2">
+              </TableHeader>
+              <TableBody>
+                {rows.length ? (
+                  rows.map(({ item, onClick, onKeyDown, selected, appearance }) => (
+                    <TableRow key={item.id} onClick={onClick} onKeyDown={onKeyDown} aria-selected={selected} appearance={appearance} className={styles.tableRow}>
+                      <TableCell>{formatTime(item.time, { useUTC })}</TableCell>
+                      <TableCell>{formatNumber(item.duration, { unit: ' sec', precision: 2 })}</TableCell>
+                      <TableCell>
+                        <EventTypeLabel eventType={item.type} />
+                      </TableCell>
+                      <TableCell>{formatNumber(item.preferred_amplitude?.amplitude, { unit: ` ${item.preferred_amplitude?.unit}`, precision: 2 })}</TableCell>
+                      <TableCell>{formatNumber(item.preferred_magnitude?.magnitude, { precision: 2 })}</TableCell>
+                      <TableCell>{formatNumber(item.preferred_origin?.latitude, { unit: '°', precision: 5 })}</TableCell>
+                      <TableCell>{formatNumber(item.preferred_origin?.longitude, { unit: '°', precision: 5 })}</TableCell>
+                      <TableCell>{formatNumber(item.preferred_origin?.depth, { unit: ' km', precision: 2 })}</TableCell>
+                      <TableCell>{item.method}</TableCell>
+                      <TableCell>{item.evaluation_mode}</TableCell>
+                      <TableCell>{item.evaluation_status}</TableCell>
+                      <TableCell>
+                        <TableCellLayout media={<Collaborators collaborators={item.collaborators} enableShowAll={false} avatarSize={24} maxShown={3} />} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableHeaderCell colSpan={12}>
+                      <span className="text-center w-full">No events found</span>
+                    </TableHeaderCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+        <div className="flex items-center justify-end flex-wrap gap-2 mt-2">
           <div className="flex items-center gap-2">
             <span>Items per page:</span>
             <Select appearance="outline" defaultValue={itemsPerPage} onChange={(_, data) => handleItemPerPageChange(data.value)}>

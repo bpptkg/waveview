@@ -31,7 +31,7 @@ export abstract class ChartView<
   }
 
   getWidth(): number {
-    return Math.max(this.zr.getWidth() || this.dom.clientWidth, 300);
+    return Math.max(this.zr.getWidth() || this.dom.clientWidth, 200);
   }
 
   getHeight(): number {

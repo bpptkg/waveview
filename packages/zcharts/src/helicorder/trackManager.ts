@@ -317,7 +317,9 @@ export class TrackManager {
     const model = this.helicorder.getModel();
     const { useUTC } = model.getOptions();
     const trackCount = this.count();
-    const maxLabelCount = 25;
+    // Leave at least 12px per label, so they don't overlap on short screens.
+    const { height } = this.helicorder.getGrid().getRect();
+    const maxLabelCount = Math.min(25, Math.max(Math.floor(height / 12), 1));
     const repeat = Math.max(Math.ceil(trackCount / maxLabelCount), 1);
 
     const isMidnightLocal = (time: number) => {
@@ -414,5 +416,6 @@ export class TrackManager {
         track.setRect(rect);
       }
     }
+    this.updateTrackLabels();
   }
 }

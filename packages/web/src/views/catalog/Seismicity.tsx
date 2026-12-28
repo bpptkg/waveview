@@ -214,7 +214,7 @@ const Seismicity = () => {
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex flex-wrap items-center gap-2 mt-2">
               <DateRangePicker periods={periods} defaultIndex={periodIndex} startDate={startDate} endDate={endDate} onChange={handleDateRangeChange} />
               <Select appearance="outline" defaultValue={sampling} onChange={(_, data) => handleSamplingChange(data.value)}>
                 <option value={'day'}>Daily</option>
@@ -226,44 +226,48 @@ const Seismicity = () => {
           <ReactECharts className="mt-2 border border-gray-300 dark:border-gray-700 rounded-lg" ref={chartRef} style={chartStyle} autoResize={true} />
 
           <div className="p-2 mt-2 border border-gray-300 dark:border-gray-700 rounded-lg">
-            <Table aria-label="Seismicity Table" className="mt-2">
-              <TableHeader>
-                <TableRow>
-                  <TableHeaderCell>Event type</TableHeaderCell>
-                  <TableHeaderCell>Count</TableHeaderCell>
-                  <TableHeaderCell>Min</TableHeaderCell>
-                  <TableHeaderCell>Max</TableHeaderCell>
-                  <TableHeaderCell>Average</TableHeaderCell>
-                  <TableHeaderCell>Median</TableHeaderCell>
-                  <TableHeaderCell>Std Dev</TableHeaderCell>
-                  <TableHeaderCell>Variance</TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {seismicity ? (
-                  seismicity.map((item) => (
-                    <TableRow key={item.event_type.id}>
-                      <TableCell>
-                        <EventTypeLabel eventType={item.event_type} />
-                      </TableCell>
-                      <TableCell>{formatNumber(sum(item.data.map((v) => v.count)), { precision: 0 })}</TableCell>
-                      <TableCell>{formatNumber(minNonZero(item.data.map((v) => v.count)), { precision: 0 })}</TableCell>
-                      <TableCell>{formatNumber(max(item.data.map((v) => v.count)), { precision: 0 })}</TableCell>
-                      <TableCell>{formatNumber(mean(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
-                      <TableCell>{formatNumber(median(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
-                      <TableCell>{formatNumber(standardDeviation(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
-                      <TableCell>{formatNumber(variance(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
+            <div className="overflow-x-auto">
+              <div className="min-w-[640px] lg:min-w-0">
+                <Table aria-label="Seismicity Table" className="mt-2">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHeaderCell>Event type</TableHeaderCell>
+                      <TableHeaderCell>Count</TableHeaderCell>
+                      <TableHeaderCell>Min</TableHeaderCell>
+                      <TableHeaderCell>Max</TableHeaderCell>
+                      <TableHeaderCell>Average</TableHeaderCell>
+                      <TableHeaderCell>Median</TableHeaderCell>
+                      <TableHeaderCell>Std Dev</TableHeaderCell>
+                      <TableHeaderCell>Variance</TableHeaderCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableHeaderCell colSpan={7}>
-                      <span className="text-center w-full">No data found</span>
-                    </TableHeaderCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {seismicity ? (
+                      seismicity.map((item) => (
+                        <TableRow key={item.event_type.id}>
+                          <TableCell>
+                            <EventTypeLabel eventType={item.event_type} />
+                          </TableCell>
+                          <TableCell>{formatNumber(sum(item.data.map((v) => v.count)), { precision: 0 })}</TableCell>
+                          <TableCell>{formatNumber(minNonZero(item.data.map((v) => v.count)), { precision: 0 })}</TableCell>
+                          <TableCell>{formatNumber(max(item.data.map((v) => v.count)), { precision: 0 })}</TableCell>
+                          <TableCell>{formatNumber(mean(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
+                          <TableCell>{formatNumber(median(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
+                          <TableCell>{formatNumber(standardDeviation(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
+                          <TableCell>{formatNumber(variance(item.data.map((v) => v.count)), { precision: 1 })}</TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableHeaderCell colSpan={7}>
+                          <span className="text-center w-full">No data found</span>
+                        </TableHeaderCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
           </div>
         </div>
       </div>

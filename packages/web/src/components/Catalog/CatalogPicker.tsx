@@ -20,7 +20,7 @@ const CatalogPicker = () => {
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger disableButtonEnhancement>
         <Button size="small" appearance="transparent" icon={<Folder20Regular />}>
-          <span className="font-normal text-nowrap text-black dark:text-white">{currentCatalog?.name}</span>{' '}
+          <span className="font-normal truncate max-w-[96px] sm:max-w-none text-black dark:text-white">{currentCatalog?.name}</span>{' '}
           <ChevronDownRegular fontSize={12} className="ml-1" />
         </Button>
       </PopoverTrigger>

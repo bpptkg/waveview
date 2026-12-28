@@ -13,12 +13,12 @@ const NetworkState: React.FC<{ status: SeismicNetworkStatus }> = ({ status }) =>
   }, []);
 
   return (
-    <div className="bg-white dark:bg-black mb-4 rounded-2xl w-1/2 p-3">
+    <div className="bg-white dark:bg-black mb-4 rounded-2xl w-full lg:w-1/2 p-3">
       <h1 className="text-xl font-bold mb-4" style={{ color: status.color }}>
         {status.state_label}
       </h1>
       <p className="mb-4">{status.state_description}</p>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {status.channels.map((channel) => (
           <Tooltip key={channel.stream_id} content={tooltipContent(channel)} relationship="label">
             <div key={channel.stream_id} className="flex items-center gap-1">
@@ -35,7 +35,7 @@ const NetworkState: React.FC<{ status: SeismicNetworkStatus }> = ({ status }) =>
 
 const NetworkStateList: React.FC<{ networkStatus: SeismicNetworkStatus[] }> = ({ networkStatus }) => {
   return (
-    <div className="flex gap-2 px-2">
+    <div className="flex flex-col lg:flex-row lg:gap-2 px-2">
       {networkStatus.map((status) => (
         <NetworkState key={status.state_type} status={status} />
       ))}

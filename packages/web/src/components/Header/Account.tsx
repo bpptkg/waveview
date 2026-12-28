@@ -185,7 +185,7 @@ const Account = () => {
   };
 
   return (
-    <div className="flex items-center justify-center w-[68px]">
+    <div className="flex items-center justify-center w-[48px] sm:w-[68px]">
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger disableButtonEnhancement>
           <Avatar color="colorful" name={user?.name ?? user?.username} image={{ src: media(user?.avatar) }} />

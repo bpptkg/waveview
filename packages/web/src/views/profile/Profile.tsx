@@ -178,7 +178,7 @@ const Profile = () => {
     <div className="w-full h-full relative">
       <div className="absolute top-0 right-0 bottom-0 left-0 overflow-auto">
         <div className="flex flex-col items-center mt-2 mb-4">
-          <div className="w-[400px] p-3 rounded-2xl bg-white dark:bg-black">
+          <div className="w-[calc(100%-1rem)] max-w-[400px] p-3 rounded-2xl bg-white dark:bg-black">
             {isEditing ? (
               <>
                 <Label weight="semibold">Edit Profile</Label>

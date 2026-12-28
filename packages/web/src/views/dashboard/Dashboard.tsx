@@ -10,6 +10,7 @@ import HelpIcon from '../../components/Icons/HelpIcon';
 import PickerIcon from '../../components/Icons/PickerIcon';
 import StatusIcon from '../../components/Icons/StatusIcon';
 import WebSocketProvider from '../../components/WebSocket/WebSocketProvider';
+import { useLayoutMode } from '../../hooks/useLayoutMode';
 import { useMount } from '../../hooks/useMount';
 import { useNavigationUrls } from '../../hooks/useNavigationUrls';
 import { useAppStore } from '../../stores/app';
@@ -41,6 +42,7 @@ const Dashboard: React.FC = () => {
   const { fetchAllFallDirections } = useFallDirectionStore();
 
   const { isActivityBarVisible } = useAppStore();
+  const layoutMode = useLayoutMode();
 
   useMount(() => {
     const initializeApp = async () => {
@@ -69,7 +71,7 @@ const Dashboard: React.FC = () => {
     return (
       <>
         <title>Error - VEPS</title>
-        <div className="bg-neutral-grey-94 dark:bg-neutral-grey-4 flex flex-col w-screen h-screen justify-center items-center gap-2">
+        <div className="bg-neutral-grey-94 dark:bg-neutral-grey-4 flex flex-col app-viewport justify-center items-center gap-2">
           <div className="text-red-600 dark:text-red-400">{error}</div>
           <Button appearance="transparent" onClick={() => window.location.reload()} icon={<ArrowClockwise20Regular />}>
             Retry
@@ -83,7 +85,7 @@ const Dashboard: React.FC = () => {
     return (
       <>
         <title>Initializing...</title>
-        <div className="bg-neutral-grey-94 dark:bg-neutral-grey-4 flex flex-col gap-4 w-screen h-screen justify-center items-center">
+        <div className="bg-neutral-grey-94 dark:bg-neutral-grey-4 flex flex-col gap-4 app-viewport justify-center items-center">
           <LogoImage size={64} />
           <Spinner label="Initializing app, please wait..." size="medium" />
         </div>
@@ -95,10 +97,10 @@ const Dashboard: React.FC = () => {
     <>
       <WebSocketProvider>
         <title>{currentOrganization?.name} - VEPS</title>
-        <div className="bg-neutral-grey-94 dark:bg-neutral-grey-4 flex flex-col w-screen h-screen">
+        <div className="bg-neutral-grey-94 dark:bg-neutral-grey-4 flex flex-col app-viewport">
           <Header />
-          <div className="flex flex-grow">
-            {isActivityBarVisible && (
+          <div className="flex flex-grow min-h-0 max-sm:portrait:flex-col-reverse">
+            {(isActivityBarVisible || layoutMode !== 'expanded') && (
               <AppBar selectedValue={location.pathname}>
                 <AppBarTab value={pickerUrl} icon={PickerIcon} onClick={() => navigate(pickerUrl)}>
                   Picker
@@ -114,7 +116,7 @@ const Dashboard: React.FC = () => {
                 </AppBarTab>
               </AppBar>
             )}
-            <div className="bg-neutral-grey-98 dark:bg-neutral-grey-12 flex flex-col flex-grow relative rounded-t-lg border border-neutral-grey-90 dark:border-neutral-grey-20">
+            <div className="bg-neutral-grey-98 dark:bg-neutral-grey-12 flex flex-col flex-grow min-w-0 min-h-0 relative rounded-t-lg border border-neutral-grey-90 dark:border-neutral-grey-20">
               <Outlet />
             </div>
           </div>

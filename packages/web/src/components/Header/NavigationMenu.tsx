@@ -1,6 +1,7 @@
 import { Button, makeStyles, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger } from '@fluentui/react-components';
 import { NavigationFilled } from '@fluentui/react-icons';
 import { useNavigate } from 'react-router-dom';
+import { useLayoutMode } from '../../hooks/useLayoutMode';
 import { useNavigationUrls } from '../../hooks/useNavigationUrls';
 import { useAppStore } from '../../stores/app';
 import CatalogIcon from '../Icons/CatalogIcon';
@@ -18,13 +19,14 @@ const NavigationMenu = () => {
   const styles = useStyles();
   const { pickerUrl, catalogUrl, statusUrl, helpUrl } = useNavigationUrls();
   const { isActivityBarVisible } = useAppStore();
+  const layoutMode = useLayoutMode();
 
   const navigate = useNavigate();
   const handleClick = (url: string) => {
     navigate(url);
   };
 
-  if (isActivityBarVisible) {
+  if (isActivityBarVisible || layoutMode !== 'expanded') {
     return null;
   }
 

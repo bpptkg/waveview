@@ -58,8 +58,8 @@ const TrackContextMenu: React.ForwardRefExoticComponent<React.RefAttributes<Trac
       py -= height;
     }
 
-    setLeft(px);
-    setTop(py);
+    setLeft(Math.max(0, px));
+    setTop(Math.max(0, py));
     setVisible(true);
     setChannelIndex(index);
   }, []);

@@ -3,6 +3,7 @@ import { HelicorderChartRef } from './HelicorderChart';
 import { PickerProps } from './Picker.types';
 import { PickerContext, PickerContextValue, useDefaultProps } from './PickerContext';
 import PickerMenu from './PickerMenu/PickerMenu';
+import PickerPaneSwitcher from './PickerPaneSwitcher';
 import PickerPanel from './PickerPanel';
 import PickerRoot from './PickerRoot';
 import { SeismogramChartRef } from './SeismogramChart';
@@ -50,6 +51,7 @@ const PickerWorkspace: React.FC<PickerProps> = (props) => {
     <PickerContext.Provider value={context}>
       <PickerRoot>
         <PickerMenu />
+        <PickerPaneSwitcher />
         <PickerPanel />
         <Statusbar />
       </PickerRoot>

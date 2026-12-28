@@ -23,19 +23,19 @@ const Catalog = () => {
 
   return (
     <>
-      <TabList onTabSelect={handleTabSelect} selectedValue={selectedTab}>
-        <div className="flex justify-between items-center w-full">
-          <div className="flex">
+      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 overflow-x-auto no-scrollbar">
+          <TabList onTabSelect={handleTabSelect} selectedValue={selectedTab}>
             <Tab value={`/${currentOrganization?.slug}/${currentVolcano?.slug}/catalog/events`}>Events</Tab>
             <Tab value={`/${currentOrganization?.slug}/${currentVolcano?.slug}/catalog/seismicity`}>Seismicity</Tab>
             <Tab value={`/${currentOrganization?.slug}/${currentVolcano?.slug}/catalog/hypocenter`}>Hypocenter</Tab>
             <Tab value={`/${currentOrganization?.slug}/${currentVolcano?.slug}/catalog/rfap-direction`}>RF & AP</Tab>
-          </div>
+          </TabList>
         </div>
-        <div className="flex items-center mr-1">
+        <div className="flex items-center justify-end mr-1">
           <CatalogPicker />
         </div>
-      </TabList>
+      </div>
       <Outlet />
     </>
   );

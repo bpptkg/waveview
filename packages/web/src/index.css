@@ -9,3 +9,61 @@ svg {
 body {
   position: relative;
 }
+
+:root {
+  /* Width of the leading picker pane, and the hinge space next to it. */
+  --picker-lead: 45%;
+  --fold-gap: 0px;
+}
+
+/* Two side-by-side segments: line the picker panes and drawer up with the hinge. */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    /* 69px is the activity bar plus the content border. */
+    --picker-lead: calc(env(viewport-segment-right 0 0) - 69px - env(safe-area-inset-left, 0px));
+    --fold-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+
+  /* The event editor covers the activity bar. */
+  .event-editor {
+    --picker-lead: calc(env(viewport-segment-right 0 0) - env(safe-area-inset-left, 0px));
+  }
+
+  .event-drawer {
+    width: env(viewport-segment-width 1 0);
+  }
+}
+
+/* Full-screen app surface that stays clear of notches, cameras and home indicators. */
+.app-viewport {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Fingers draw picks on the charts instead of scrolling or selecting the page. */
+.chart-touch-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iOS zooms the page when focusing a control with text smaller than 16px. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

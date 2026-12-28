@@ -1,9 +1,12 @@
 import { ProgressBar } from '@fluentui/react-components';
 import { useEffect, useRef } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
+import { useLayoutMode } from '../../hooks/useLayoutMode';
 import { useFilterStore } from '../../stores/filter';
 import { usePickerStore } from '../../stores/picker';
+import { useSidebarStore } from '../../stores/sidebar';
 import { usePickerContext } from './PickerContext';
+import { getPickerPaneStyles } from './pickerPanes';
 import RestoreViewButton from './RestoreViewButton';
 import { SeismogramChart, SeismogramChartRef } from './SeismogramChart';
 import Sidebar from './Sidebar/Sidebar';
@@ -66,9 +69,14 @@ const PickerEventEditorPanel = () => {
     };
   }, [handleSeismogramOnDestroy, setAppliedFilter]);
 
+  const { pane } = useSidebarStore();
+  const layoutMode = useLayoutMode();
+  const isExpanded = layoutMode === 'expanded';
+  const paneStyles = getPickerPaneStyles(layoutMode, pane, false);
+
   return (
-    <PanelGroup direction="horizontal">
-      <Panel minSize={10} order={1} className="relative">
+    <PanelGroup direction="horizontal" className="relative">
+      <Panel minSize={10} order={1} className="relative" style={paneStyles.seismogram}>
         <div className="flex flex-col relative h-full">
           <SeismogramToolbar
             showEvent={showEvent}
@@ -110,8 +118,8 @@ const PickerEventEditorPanel = () => {
           </div>
         </div>
       </Panel>
-      <PanelResizeHandle />
-      <Panel defaultSize={20} minSize={10} order={2} className="relative">
+      <PanelResizeHandle disabled={!isExpanded} style={isExpanded ? undefined : { display: 'none' }} />
+      <Panel defaultSize={20} minSize={10} order={2} className="relative" style={paneStyles.sidebar}>
         <Sidebar />
       </Panel>
     </PanelGroup>

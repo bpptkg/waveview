@@ -27,7 +27,7 @@ import DatePicker from '../DatePicker/DatePicker';
 
 const useStyles = makeStyles({
   dialogSurface: {
-    maxHeight: 'calc(100vh - 100px)',
+    maxHeight: 'calc(100dvh - 100px)',
     overflowY: 'auto',
     borderRadius: '16px',
   },

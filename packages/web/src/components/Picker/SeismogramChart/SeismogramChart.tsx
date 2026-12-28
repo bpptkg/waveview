@@ -2,6 +2,7 @@ import { ElementEvent, Seismogram, SeismogramEventMarkerOptions } from '@wavevie
 import classNames from 'classnames';
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { debounce } from '../../../shared/debounce';
+import { onLongPress } from '../../../shared/longPress';
 import { SeismogramChartProps, SeismogramChartRef } from './SeismogramChart.types';
 import { SeismogramWebWorker } from './SeismogramWebWorker';
 import { useSeismogramChartApi } from './useSeismogramChartApi';
@@ -159,11 +160,30 @@ export const SeismogramChart: SeismogramChartType = React.forwardRef((props, ref
 
     init();
 
+    // Open the context menus by touch, where there is no right click.
+    const removeLongPress = parentRef.current
+      ? onLongPress(parentRef.current, (clientX, clientY) => {
+          const chart = chartRef.current;
+          const rect = parentRef.current?.getBoundingClientRect();
+          if (!chart || !rect) {
+            return;
+          }
+          const event = Object.assign(new MouseEvent('contextmenu', { clientX, clientY, cancelable: true }), {
+            zrX: clientX - rect.left,
+            zrY: clientY - rect.top,
+          });
+          // Release first, so holding a finger still doesn't leave a pick dragging.
+          chart.zr.handler.dispatch('mouseup', event);
+          chart.zr.handler.dispatch('contextmenu', event);
+        })
+      : undefined;
+
     setTimeout(() => {
       webWorkerRef.current?.restoreAllChannelsData();
     }, 100);
 
     return () => {
+      removeLongPress?.();
       if (chartRef.current) {
         chartRef.current.dispose();
         chartRef.current = null;
@@ -199,5 +219,5 @@ export const SeismogramChart: SeismogramChartType = React.forwardRef((props, ref
     }
   }, [isMounted, onReady]);
 
-  return <div className={classNames('absolute top-0 right-0 bottom-0 left-0', className)} ref={parentRef}></div>;
+  return <div className={classNames('chart-touch-surface absolute top-0 right-0 bottom-0 left-0', className)} ref={parentRef}></div>;
 });

@@ -17,8 +17,8 @@ import ToggleFullScreen from './ToggleFullScreen';
 const Header = () => {
   return (
     <div className="flex h-[48px] items-center justify-between z-50">
-      <div className="flex items-center">
-        <div className="flex items-center justify-center w-[68px]">
+      <div className="flex items-center min-w-0">
+        <div className="flex items-center justify-center shrink-0 w-[68px] max-sm:hidden">
           <LogoImage size={32} />
         </div>
         <NavigationMenu />
@@ -26,20 +26,24 @@ const Header = () => {
         <VolcanoPicker />
       </div>
 
-      <div className="absolute left-1/2 transform -translate-x-1/2 flex">
+      <div className="absolute left-1/2 transform -translate-x-1/2 hidden lg:flex">
         <div className="flex items-center gap-2 relative">
           <ArrowNavigation />
           <SearchBox />
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center shrink-0 gap-1 lg:gap-3">
         <OfflineIndicator />
         <IndonesiaIndependenceDay />
-        <JoinedUsers />
+        <div className="hidden sm:block">
+          <JoinedUsers />
+        </div>
         {BUILD_VENDOR === 'cendana15' && <AppLauncher />}
-        <ToggleFullScreen />
-        <CustomizeLayout />
+        <div className="hidden lg:flex items-center gap-3">
+          <ToggleFullScreen />
+          <CustomizeLayout />
+        </div>
         <NotificationPanel />
         <Account />
       </div>

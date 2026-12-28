@@ -1,6 +1,8 @@
 import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, makeStyles } from '@fluentui/react-components';
 import { useCallback } from 'react';
+import { useLayoutMode } from '../../../hooks/useLayoutMode';
 import { useSidebarStore } from '../../../stores/sidebar';
+import { SidebarTab } from '../../../stores/sidebar/types';
 
 const useStyles = makeStyles({
   btn: {
@@ -15,26 +17,18 @@ const ViewMenu = () => {
   const styles = useStyles();
 
   const { selectedTab, showSidebar, setSelectedTab, setShowSidebar } = useSidebarStore();
-  const handleSelectEventEditor = useCallback(() => {
-    setSelectedTab('eventEditor');
-    if (selectedTab === 'eventEditor') {
-      setShowSidebar(!showSidebar);
-    }
-  }, [showSidebar, selectedTab, setSelectedTab, setShowSidebar]);
-
-  const handleSelectFilterToolbox = useCallback(() => {
-    setSelectedTab('filterToolbox');
-    if (selectedTab === 'filterToolbox') {
-      setShowSidebar(!showSidebar);
-    }
-  }, [showSidebar, selectedTab, setSelectedTab, setShowSidebar]);
-
-  const handleSelectInstrumentResponseToolbox = useCallback(() => {
-    setSelectedTab('instrumentResponse');
-    if (selectedTab === 'instrumentResponse') {
-      setShowSidebar(!showSidebar);
-    }
-  }, [showSidebar, selectedTab, setSelectedTab, setShowSidebar]);
+  const layoutMode = useLayoutMode();
+  const handleSelect = useCallback(
+    (tab: SidebarTab) => {
+      setSelectedTab(tab);
+      if (layoutMode !== 'expanded') {
+        setShowSidebar(true);
+      } else if (selectedTab === tab) {
+        setShowSidebar(!showSidebar);
+      }
+    },
+    [layoutMode, showSidebar, selectedTab, setSelectedTab, setShowSidebar]
+  );
 
   return (
     <Menu>
@@ -45,9 +39,9 @@ const ViewMenu = () => {
       </MenuTrigger>
       <MenuPopover className={styles.menuPopover}>
         <MenuList>
-          <MenuItem onClick={handleSelectEventEditor}>Event Editor</MenuItem>
-          <MenuItem onClick={handleSelectFilterToolbox}>Filter Toolbox</MenuItem>
-          <MenuItem onClick={handleSelectInstrumentResponseToolbox}>Instrument Response</MenuItem>
+          <MenuItem onClick={() => handleSelect('eventEditor')}>Event Editor</MenuItem>
+          <MenuItem onClick={() => handleSelect('filterToolbox')}>Filter Toolbox</MenuItem>
+          <MenuItem onClick={() => handleSelect('instrumentResponse')}>Instrument Response</MenuItem>
         </MenuList>
       </MenuPopover>
     </Menu>

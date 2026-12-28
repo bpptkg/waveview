@@ -200,8 +200,8 @@ const RfApDirection: React.FC = () => {
           </div>
 
           <div className="mt-2 flex flex-col gap-2">
-            <div className="flex gap-2">
-              <div className="flex-1 border border-gray-300 dark:border-gray-700 rounded-lg p-1">
+            <div className="flex flex-col md:flex-row gap-2">
+              <div className="md:flex-1 min-w-0 border border-gray-300 dark:border-gray-700 rounded-lg p-1">
                 <div className="flex items-center justify-end gap-1 mx-2">
                   <Tooltip content="Download as image" relationship="label" showDelay={1500}>
                     <Button appearance="transparent" size="small" icon={<ArrowDownRegular fontSize={16} />} onClick={handleRoseChartDownload} />
@@ -212,13 +212,14 @@ const RfApDirection: React.FC = () => {
                 </div>
                 <ReactECharts
                   ref={roseChartRef}
+                  autoResize
                   style={{
                     height: '300px',
                     width: '100%',
                   }}
                 />
               </div>
-              <div className="flex-1 border border-gray-300 dark:border-gray-700 rounded-lg p-1">
+              <div className="md:flex-1 min-w-0 border border-gray-300 dark:border-gray-700 rounded-lg p-1">
                 <div className="flex items-center justify-end gap-1 mx-2">
                   <Tooltip content="Download as image" relationship="label" showDelay={1500}>
                     <Button appearance="transparent" size="small" icon={<ArrowDownRegular fontSize={16} />} onClick={handleBarChartDownload} />
@@ -229,6 +230,7 @@ const RfApDirection: React.FC = () => {
                 </div>
                 <ReactECharts
                   ref={barChartRef}
+                  autoResize
                   style={{
                     height: '300px',
                     width: '100%',
@@ -244,6 +246,7 @@ const RfApDirection: React.FC = () => {
               </div>
               <ReactECharts
                 ref={distChartRef}
+                autoResize
                 style={{
                   height: '300px',
                   width: '100%',

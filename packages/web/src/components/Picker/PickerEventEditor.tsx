@@ -3,6 +3,7 @@ import { HelicorderChartRef } from './HelicorderChart';
 import { PickerProps } from './Picker.types';
 import { PickerContext, PickerContextValue, useDefaultProps } from './PickerContext';
 import PickerEventEditorPanel from './PickerEventEditorPanel';
+import PickerPaneSwitcher from './PickerPaneSwitcher';
 import { SeismogramChartRef } from './SeismogramChart';
 import { ContextMenuRef } from './SeismogramContextMenu';
 import Statusbar from './Statusbar/Statusbar';
@@ -47,7 +48,8 @@ const PickerEventEditor: React.FC<PickerProps> = (props) => {
   return (
     <PickerContext.Provider value={context}>
       <div className="flex flex-col h-full">
-        <div className="flex-grow">
+        <PickerPaneSwitcher hasHelicorder={false} />
+        <div className="flex-grow min-h-0">
           <PickerEventEditorPanel />
         </div>
         <Statusbar />

@@ -84,8 +84,8 @@ const EventMarkerContextMenu: React.ForwardRefExoticComponent<React.RefAttribute
       py -= height;
     }
 
-    setLeft(px);
-    setTop(py);
+    setLeft(Math.max(0, px));
+    setTop(Math.max(0, py));
     setVisible(true);
     const event = marker.data as SeismicEvent;
     setSelectedEvent(event);

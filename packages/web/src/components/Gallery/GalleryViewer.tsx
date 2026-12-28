@@ -65,7 +65,7 @@ const GalleryViewer: React.FC<GalleryViewerProps> = (props) => {
 
   return ReactDOM.createPortal(
     <FluentProvider theme={themes.defaultDark}>
-      <div className="w-screen h-screen absolute top-0 right-0 bottom-0 left-0 z-[9999] bg-neutral-grey-12 flex flex-col overflow-hidden">
+      <div className="app-viewport absolute top-0 right-0 bottom-0 left-0 z-[9999] bg-neutral-grey-12 flex flex-col overflow-hidden">
         <div className="flex items-center justify-between relative px-2 py-1">
           <span className="text-white p-2">Gallery</span>
           <div className="flex gap-2">
@@ -77,13 +77,13 @@ const GalleryViewer: React.FC<GalleryViewerProps> = (props) => {
             </Button>
           </div>
         </div>
-        <div className="flex-1 flex flex-row relative bg-neutral-grey-16">
+        <div className="flex-1 min-h-0 flex flex-row relative bg-neutral-grey-16">
           <div className="flex flex-col justify-center items-center w-12">
             <Tooltip content="Previous" relationship="label" showDelay={1500}>
               <Button icon={<ChevronLeftRegular fontSize={32} />} appearance="outline" onClick={handleSelectPrevious} />
             </Tooltip>
           </div>
-          <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 min-w-0 flex items-center justify-center">
             {selected.media_type === 'photo' ? (
               <img src={media(selected.file)} alt={selected.name} className="max-w-full max-h-[80vh] object-contain" />
             ) : selected.media_type === 'video' ? (

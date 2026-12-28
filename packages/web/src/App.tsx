@@ -1,7 +1,6 @@
 import { FluentProvider } from '@fluentui/react-components';
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
-import RequireDesktop from './components/Common/RequireDesktop';
 import { useAppStore } from './stores/app';
 import { themes } from './theme';
 
@@ -14,9 +13,7 @@ const App = () => {
 
   return (
     <FluentProvider theme={darkMode ? themes.defaultDark : themes.defaultLight} applyStylesToPortals className="fixed">
-      <RequireDesktop>
-        <Outlet />
-      </RequireDesktop>
+      <Outlet />
     </FluentProvider>
   );
 };

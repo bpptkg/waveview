@@ -2,6 +2,7 @@ import { ProgressBar } from '@fluentui/react-components';
 import { ElementEvent, SeismogramEventMarkerOptions } from '@waveview/zcharts';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
+import { useLayoutMode } from '../../hooks/useLayoutMode';
 import { useFilterStore } from '../../stores/filter';
 import { usePickerStore } from '../../stores/picker';
 import { useSidebarStore } from '../../stores/sidebar';
@@ -9,6 +10,7 @@ import EventMarkerContextMenu, { EventMarkerContextMenuRef } from './ContextMenu
 import TrackContextMenu, { TrackContextMenuRef } from './ContextMenu/TrackContextMenu';
 import { HelicorderChart, HelicorderChartRef } from './HelicorderChart';
 import { usePickerContext } from './PickerContext';
+import { getPickerPaneStyles } from './pickerPanes';
 import PickerSettings from './PickerSettings/PickerSettings';
 import RestoreViewButton from './RestoreViewButton';
 import { SeismogramChart, SeismogramChartRef } from './SeismogramChart';
@@ -130,7 +132,11 @@ const PickerPanel = () => {
   useSeismogramTimeZoneEffect(seisChartRef);
   useSeismogramKeyboardShortcuts(seisChartRef);
 
-  const { showSidebar } = useSidebarStore();
+  const { pane, showSidebar } = useSidebarStore();
+  const layoutMode = useLayoutMode();
+  const isExpanded = layoutMode === 'expanded';
+  const paneStyles = getPickerPaneStyles(layoutMode, pane);
+  const resizeHandleStyle = isExpanded ? undefined : { display: 'none' };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -157,7 +163,7 @@ const PickerPanel = () => {
   return (
     <div className="flex-grow relative flex mt-1 border-t dark:border-t-gray-800 dark:border-transparent">
       <PanelGroup direction="horizontal" className="relative">
-        <Panel id="panel-helicorder" defaultSize={25} minSize={10} order={1} className="relative">
+        <Panel id="panel-helicorder" defaultSize={25} minSize={10} order={1} className="relative" style={paneStyles.helicorder}>
           <div className="flex flex-col relative h-full">
             <HelicorderToolbar
               offsetDate={new Date(offsetDate)}
@@ -190,8 +196,8 @@ const PickerPanel = () => {
             </div>
           </div>
         </Panel>
-        <PanelResizeHandle id="resize-handle-left" />
-        <Panel id="panel-seismogram" minSize={20} order={2} className="relative">
+        <PanelResizeHandle id="resize-handle-left" disabled={!isExpanded} style={resizeHandleStyle} />
+        <Panel id="panel-seismogram" minSize={20} order={2} className="relative" style={paneStyles.seismogram}>
           <div className="flex flex-col relative h-full">
             <SeismogramToolbar
               showEvent={showEvent}
@@ -238,10 +244,10 @@ const PickerPanel = () => {
             </div>
           </div>
         </Panel>
-        {showSidebar && (
+        {(showSidebar || !isExpanded) && (
           <>
-            <PanelResizeHandle id="resize-handle-right" />
-            <Panel id="panel-sidebar" defaultSize={20} minSize={10} order={3} className="relative">
+            <PanelResizeHandle id="resize-handle-right" disabled={!isExpanded} style={resizeHandleStyle} />
+            <Panel id="panel-sidebar" defaultSize={20} minSize={10} order={3} className="relative" style={paneStyles.sidebar}>
               <Sidebar />
             </Panel>
           </>

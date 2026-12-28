@@ -18,6 +18,13 @@ export const useAppBarTabStyles = makeStyles({
     width: '4px',
     backgroundColor: tokens.colorBrandForegroundLinkSelected,
     borderRadius: '2px',
+    // The bar moves to the bottom of the screen, see useAppBarStyles.
+    '@media (max-width: 639.98px) and (orientation: portrait)': {
+      right: 0,
+      bottom: 'auto',
+      width: 'auto',
+      height: '3px',
+    },
   },
   content: {
     fontSize: '0.75rem',

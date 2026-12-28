@@ -34,7 +34,7 @@ const VolcanoPicker = () => {
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger disableButtonEnhancement>
         <MenuButton size="medium" appearance="transparent">
-          <span className="font-normal text-black dark:text-white">{currentVolcano?.name}</span>
+          <span className="font-normal text-black dark:text-white truncate max-w-[76px] sm:max-w-none">{currentVolcano?.name}</span>
         </MenuButton>
       </PopoverTrigger>
 

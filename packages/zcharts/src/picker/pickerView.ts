@@ -6,6 +6,13 @@ import { LayoutRect, ThemeStyle } from "../util/types";
 import { PickerEventMap } from "./eventMap";
 import { PickerModel, PickerOptions } from "./pickerModel";
 
+// Wide enough to grab with a finger on touch screens.
+const HANDLE_WIDTH =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(pointer: coarse)").matches
+    ? 28
+    : 10;
+
 export class PickerView extends View<PickerModel> {
   readonly chart: Seismogram;
   private isDragging = false;
@@ -95,7 +102,8 @@ export class PickerView extends View<PickerModel> {
 
   private onMouseDown(e: zrender.ElementEvent): void {
     const event = e.event as unknown as MouseEvent;
-    if (event.button !== 0) {
+    // Touch events have no button.
+    if (event.button !== undefined && event.button !== 0) {
       return;
     }
     if (!this.model.isEnabled()) {
@@ -320,7 +328,7 @@ export class PickerView extends View<PickerModel> {
 
   private updateHandles(): void {
     const { x, y, width, height } = this.graphics.shape;
-    const handleWidth = 10;
+    const handleWidth = HANDLE_WIDTH;
 
     this.leftHandle.attr({
       shape: {

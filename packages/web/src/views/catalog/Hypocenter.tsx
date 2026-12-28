@@ -219,7 +219,7 @@ const Hypocenter = () => {
 
   return (
     <div className="relative h-full w-full flex flex-col">
-      <div className="bg-white dark:bg-black mx-2 mt-1 border dark:border-none rounded flex justify-between items-center relative z-10">
+      <div className="bg-white dark:bg-black mx-2 mt-1 border dark:border-none rounded flex justify-between items-center relative z-10 overflow-x-auto no-scrollbar">
         <Toolbar aria-label="Hypocenter Toolbar">
           <div className="flex gap-1 mr-1">
             <HypocenterWorkspaceSwitcher workspace={workspace} onChange={handleWorkspaceChange} />
@@ -243,6 +243,7 @@ const Hypocenter = () => {
         <div className="flex-grow mt-2">
           <ReactECharts
             ref={chartRef}
+            autoResize
             style={{
               width: '100%',
               height: '100%',
@@ -262,7 +263,7 @@ const Hypocenter = () => {
       )}
       {workspace === 'table' && (
         <div className="flex-grow relative mt-2">
-          <div className="absolute top-0 right-0 bottom-0 left-0 overflow-auto">
+          <div className="absolute top-0 right-0 bottom-0 left-0 overflow-auto max-lg:[&>table]:min-w-[1000px]">
             <Table aria-label="Hypocenter Table" className={styles.table}>
               <TableHeader>
                 <TableRow>

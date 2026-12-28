@@ -22,9 +22,9 @@ const OfflineIndicator = () => {
   }
 
   return (
-    <div className="bg-[#F4BFAB] rounded-full flex items-center gap-1 px-2 py-1">
+    <div className="bg-[#F4BFAB] rounded-full flex items-center sm:gap-1 p-1 sm:px-2">
       <WifiWarningFilled fontSize={20} color="#8A3707" />
-      <span className="text-xs text-[#8A3707]">Offline</span>
+      <span className="sr-only sm:not-sr-only text-xs text-[#8A3707]">Offline</span>
     </div>
   );
 };

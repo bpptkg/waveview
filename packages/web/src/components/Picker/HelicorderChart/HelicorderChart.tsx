@@ -134,5 +134,5 @@ export const HelicorderChart: HelicorderChartType = React.forwardRef((props, ref
     }
   }, [isMounted, onReady]);
 
-  return <div className={classNames('absolute top-0 right-0 bottom-0 left-0', className)} ref={parentRef}></div>;
+  return <div className={classNames('chart-touch-surface absolute top-0 right-0 bottom-0 left-0', className)} ref={parentRef}></div>;
 });
